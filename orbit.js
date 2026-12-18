@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],he
 const {PI,sin,cos,pow,max,min,abs,exp}=Math,T=PI*2,clamp=(v,a=0,b=1)=>max(a,min(b,v))
 let seed=1423
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-const sparks=Array.from({length:2900},()=>[rand(),rand(),rand(),rand()])
+const sparks=Array.from({length:3800},()=>[rand(),rand(),rand(),rand()])
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,compact=false,clock=0,x=0,y=0,mx=0,my=0,kick=0,over=0,active=false,scatter=0,frame=0
 const c=agent.getContext('2d'),s=sky.getContext('2d')
 function resize(){
@@ -28,18 +28,40 @@ function star(ctx,X,Y,r,color){
 }
 // The avatar and the viewport share the same particles and orbital phase.
 function scatterStars(target,cx,cy,scale,R,grad,flight,fade=1){
- const count=compact?1080:1750,total=compact?1450:2850
- const drift=flight*flight*(3-2*flight)
+ const count=compact?1080:1750,total=compact?1900:3800
+ const w=innerWidth,h=innerHeight
+ const accent=flight?sin(PI*pow(flight,.63))**2:0
+ const streak=accent*min(w,h)*.067
+ target.lineCap='round'
  for(let i=0;i<(flight?total:count);i++){
   const [a,b,d,k]=sparks[i],z=T*a+clock*(.045+.055*d)
   const rad=R*(.28+1.39*b)+kick*(80+285*d)
-  const reach=drift*(.1+.97*d+.21*b)
-  const X=cx+cos(z)*(scale*rad+reach*innerWidth*.78)-drift*(.12+k*.13)*innerWidth
-  const Y=cy+sin(z)*(scale*rad+reach*innerHeight*.67)+drift*innerHeight*(.12+.54*k)
+  // Front stars launch first. Deep stars linger around the disappearing silhouette.
+  const phase=clamp((flight-.078*(1-d))/(1-.078*(1-d)))
+  const drift=1-(1-phase)**(1.55+1.7*d)
+  const reach=.085+.86*d*d+.21*b
+  const dx=cos(z)*reach*w*.84-(.035+k*.115)*w
+  const dy=sin(z)*reach*h*.78+(.1+.39*k)*h
+  const X=cx+cos(z)*scale*rad+dx*drift
+  const Y=cy+sin(z)*scale*rad+dy*drift
   const size=(scale+drift*(1-scale)*.82)*(.55+d*1.65+kick*1.8)+drift*.97
-  target.globalAlpha=fade*(.2+.65*k)*(.75+.24*sin(clock*1.9+i))*(rad<112?.36:1)*(i<count?1:clamp(flight*3))*(1+.32*drift)
+  const light=clamp(fade*(.2+.65*k)*(.75+.24*sin(clock*1.9+i))*(rad<112?.36:1)*(i<count?1:clamp(phase*5))*(1+.32*drift+.55*accent))
+  if(streak>.3&&i%6===0&&d>.26&&phase>0){
+   const len=min(drift*.68,streak*(.24+d*d)/max(1,Math.hypot(dx,dy)))
+   target.strokeStyle=i%12===0?'#92ebff':'#ba99ff'
+   for(let j=0;j<3;j++){
+    target.globalAlpha=light*accent*(.52-.19*j)
+    target.lineWidth=(.5+size*.42)*(1-j*.25)
+    target.beginPath()
+    target.moveTo(X-dx*len*j/3,Y-dy*len*j/3)
+    target.lineTo(X-dx*len*(j+1)/3,Y-dy*len*(j+1)/3)
+    target.stroke()
+   }
+  }
+  target.globalAlpha=light
+  if(i%53===0&&accent>.01)bloom(target,X,Y,size*5,i%2?'#805affaa':'#3eceff99')
   target.fillStyle=i%3?grad:'#fff'
-  if(i%81===0)star(target,X,Y,size*3,'#dbedff')
+  if(i%81===0||accent>.1&&i%53===0)star(target,X,Y,size*(3+accent),'#dbedff')
   else if(!flight)target.fillRect(X,Y,size,size)
   else {target.beginPath();target.arc(X,Y,size*.64,0,T);target.fill()}
  }
