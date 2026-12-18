@@ -290,3 +290,10 @@ header:after,.tabs button:before{content:"";position:absolute;bottom:0;left:0;wi
 @keyframes focusSlide{from{clip-path:inset(0 76% 0 0 round 16px);transform:translateX(-3%);opacity:.3}to{clip-path:inset(0 round 16px);transform:none;opacity:1}}
 .paused .screen img{animation:none}
 
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+#exe.requested:before{background:linear-gradient(110deg,#39317c,#126265)}
+#exe.requested svg{animation:dropCue .75s ease 2}
+#transfer:not(:empty){animation:saveCue .45s ease-out}
+@keyframes dropCue{50%{transform:translateY(5px)}}
+@keyframes saveCue{from{opacity:0;transform:translateY(-8px)}}
+

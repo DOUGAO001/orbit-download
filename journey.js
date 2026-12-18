@@ -54,20 +54,20 @@
   last=now
   ctx.clearRect(0,0,w,h)
   if(!exit||paused)return
-  const t=now*.00068,a=ease(exit/.49),b=ease((exit-.43)/.57),flash=sin(PI*exit)**8
+  const t=now*.00068,a=ease(exit/.49),b=ease((exit-.43)/.57),flash=sin(PI*exit)**2*.16
   const X=w*(compact?.5:.68),Y=h*(.52-.075*exit)
   ctx.globalCompositeOperation='lighter'
   if(flash>.001){
    ctx.globalAlpha=flash
    bloom(ctx,X,Y,min(w,h)*.48,'#7c43ffd9')
    bloom(ctx,X,Y,105,'#60eeffba')
-   ctx.save();ctx.translate(X,Y);ctx.scale(1,.03);bloom(ctx,0,0,w*.48,'#ffffffee');ctx.restore()
+
   }
   const amplitude=sample.paused?0:(parseFloat(barList[Math.floor(sample.currentTime/durationSample*barList.length)]?.style.height)||0)/100
   const n=compact?670:dots.length
   for(let i=0;i<n;i++){
    const [u,v,r,d,j]=dots[i],z=u*T,theta=z+exit*3+t*.32
-   const rad=(1-a)*(.1+.46*v)*min(w,h)+8+24*d
+   const rad=(1-a)*(.1+.46*v)*min(w,h)+24+58*d
    let px=X+cos(theta)*rad,py=Y+sin(theta)*rad*.72
    const f=z*1.28+L*21+t*.42
    const wave=h*(.51+.34*sin(f)+.09*cos(f*2.4)+(r-.5)*(.08+.27*v))
@@ -80,7 +80,7 @@
    px=mix(px,w*.5+R*cos(orbit),end)
    py=mix(py,ly+R*(.24*sin(orbit)-.16*cos(orbit))+(d-.5)*29,end)
    const bright=1-abs(2*u-1)
-   ctx.globalAlpha=clamp(exit*6)*(.28+r*.7)*(.68*(1-b)+b*(.42-.31*bright+.36*focus+.35*end))
+   ctx.globalAlpha=clamp(exit*6)*(.28+r*.7)*(.36*(1-b)+b*(.42-.31*bright+.36*focus+.35*end))
    ctx.fillStyle=colors[j]
    const size=.62+d*1.65+flash
    if(i%77===0)star(ctx,px,py,size*2,colors[j])

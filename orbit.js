@@ -291,7 +291,7 @@ field.onclick=()=>{trigger=performance.now()}
 function openInstaller(){
  stopOthers(null)
  $('#getTitle').textContent='Orbit para Windows'
- $('#transfer').textContent=''
+ $('#exe').classList.remove('requested');$('#transfer').textContent=''
  $('#hash').textContent='Copiar SHA-256'
  $('#exe span').textContent='Baixar instalador'
  install.showModal();install.scrollTop=0
@@ -301,7 +301,7 @@ function openInstaller(){
 install.onclose=()=>cancelAnimationFrame(orbFrame)
 $('#exe').onclick=()=>{
  trigger=performance.now()
- $('#getTitle').textContent='Download solicitado'
+ $('#exe').classList.add('requested');$('#getTitle').textContent='Download solicitado'
  $('#exe span').textContent='Baixar novamente'
  $('#transfer').textContent='Confira os downloads do navegador. Quando o arquivo terminar de baixar, abra o instalador do Orbit.'
 }
