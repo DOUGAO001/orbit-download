@@ -10,6 +10,7 @@
   ['.cast button',-1],['.studio',1],['.faq details',0],['#baixar img',0],['#baixar .get',0]
  ].flatMap(([sel,dir])=>all(sel).map((el,i)=>({el,dir,delay:el.matches('button')?i*.036:0})))
  const dots=Array.from({length:1450},(_,i)=>[rand(),rand(),rand(),rand(),i%6])
+ let source
  let w,h,raf=0,last=0,exit=0,focus=0,end=0,vy=0,ly=0,L=0
  function measure(){
   w=root.clientWidth;h=innerHeight
@@ -25,7 +26,8 @@
    return
   }
   const p=scrollY/hero.offsetHeight
-  exit=ease((p-.14)/.77)
+  source=agent.getBoundingClientRect()
+  exit=ease((p-.09)/.82)
   const vr=$('#vozes').getBoundingClientRect(),lr=$('#baixar').getBoundingClientRect()
   vy=vr.top+voiceTitle.offsetTop-46;ly=lr.top+logo.offsetTop+logo.offsetHeight/2
   focus=ease((h-vy)/(.55*h))*ease((vy+.45*h)/(.46*h))
@@ -54,35 +56,33 @@
   last=now
   ctx.clearRect(0,0,w,h)
   if(!exit||paused)return
-  const t=now*.00068,a=ease(exit/.49),b=ease((exit-.43)/.57),flash=sin(PI*exit)**2*.16
-  const X=w*(compact?.5:.68),Y=h*(.52-.075*exit)
+  const t=now*.00068,b=ease((exit-.34)/.66)
   ctx.globalCompositeOperation='lighter'
-  if(flash>.001){
-   ctx.globalAlpha=flash
-   bloom(ctx,X,Y,min(w,h)*.48,'#7c43ffd9')
-   bloom(ctx,X,Y,105,'#60eeffba')
-
+  if(exit<1&&source){
+   const scale=source.width/1000
+   const cx=source.left+source.width/2+mx*12*scale
+   const cy=source.top+source.height/2+(my*10+sin(clock*1.1)*7)*scale
+   const grad=ctx.createLinearGradient(cx-160*scale,cy+94*scale,cx+140*scale,cy-105*scale)
+   ;['#ea76ff','#9451ff','#6274ff','#43b7ff','#7cfff5'].forEach((color,i)=>grad.addColorStop(i/4,color))
+   scatterStars(ctx,cx,cy,scale,168+sin(clock*1.7)*4+over*9+kick*12+scatter*17,grad,scatter,1-ease((exit-.57)/.43))
   }
+  if(!b){ctx.globalAlpha=1;return}
   const amplitude=sample.paused?0:(parseFloat(barList[Math.floor(sample.currentTime/durationSample*barList.length)]?.style.height)||0)/100
   const n=compact?670:dots.length
   for(let i=0;i<n;i++){
    const [u,v,r,d,j]=dots[i],z=u*T,theta=z+exit*3+t*.32
-   const rad=(1-a)*(.1+.46*v)*min(w,h)+24+58*d
-   let px=X+cos(theta)*rad,py=Y+sin(theta)*rad*.72
    const f=z*1.28+L*21+t*.42
    const wave=h*(.51+.34*sin(f)+.09*cos(f*2.4)+(r-.5)*(.08+.27*v))
-   const spread=sin(PI*b)*v
-   px=mix(px,u*w,b)+spread*cos(theta)*w*.54
-   py=mix(py,wave,b)+spread*sin(theta)*h*.63
+   let px=u*w,py=wave
    const line=vy+sin(z*3+t*2)*18+sin(z*15+t*4)*(8+amplitude*47)+(r-.5)*v*64
    py=mix(py,line,focus)
    const orbit=theta+t*.35,R=min(w*.42,320)*(.52+.48*v)
    px=mix(px,w*.5+R*cos(orbit),end)
    py=mix(py,ly+R*(.24*sin(orbit)-.16*cos(orbit))+(d-.5)*29,end)
    const bright=1-abs(2*u-1)
-   ctx.globalAlpha=clamp(exit*6)*(.28+r*.7)*(.36*(1-b)+b*(.42-.31*bright+.36*focus+.35*end))
+   ctx.globalAlpha=b*(.28+r*.7)*(.42-.31*bright+.36*focus+.35*end)
    ctx.fillStyle=colors[j]
-   const size=.62+d*1.65+flash
+   const size=.62+d*1.65
    if(i%77===0)star(ctx,px,py,size*2,colors[j])
    else ctx.fillRect(px,py,size,size)
   }
