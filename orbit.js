@@ -163,7 +163,7 @@ all('.watch').forEach(btn=>{
 player.onclose=()=>film.pause()
 all('dialog').forEach(d=>d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
 all('.get').forEach(a=>a.onclick=e=>{e.preventDefault();openInstaller()})
-const hash='fcb3e366c2123e94c4af0b6da1ceb86baa29d514f96e70848ff07f9589e30f73'
+const hash='89a2b9f9b0d5dfc4139d0b0c0d5683e7605101e034b358084c5cd8b731837e9f'
 $('#hash').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(hash);b.textContent='SHA-256 copiado ✓'}catch{b.textContent=hash}}
 const nav=$('nav'),menu=$('#menu')
 function showMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
