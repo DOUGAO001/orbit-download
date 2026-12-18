@@ -88,7 +88,7 @@ function paint(){
  c.restore()
 }
 function loop(now){
- if(!paused&&now-frame>=1000/34){
+ if(!paused&&!install.open&&now-frame>=1000/34){
  clock+=min(.055,(now-frame)/1000);frame=now
  if(scrollY<hero.offsetHeight&&!document.hidden){
  mx+=(x-mx)*.11;my+=(y-my)*.11;over+=((active?1:0)-over)*.14;kick*=.914
@@ -118,7 +118,7 @@ sound.onclick=()=>{if(audio.paused)audio.play().catch(()=>sound.setAttribute('ar
 audio.onplay=audio.onpause=()=>{sound.setAttribute('aria-pressed',String(!audio.paused));sound.setAttribute('aria-label',audio.paused?'Ouvir amostra de narração da Lia':'Pausar narração');kick=.5}
 const player=$('#player'),film=$('#player video'),install=$('#install')
 all('.watch').forEach(btn=>{
- const v=btn.querySelector('video')
+ if(btn.id==="startLesson")return;const v=btn.querySelector("video")
  if(v){
  btn.onpointerenter=()=>{if(!paused)v.play().catch(()=>{})}
  btn.onpointerleave=()=>v.pause()
@@ -127,7 +127,7 @@ all('.watch').forEach(btn=>{
 })
 player.onclose=()=>film.pause()
 all('dialog').forEach(d=>d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
-all('.get').forEach(a=>a.onclick=e=>{e.preventDefault();install.showModal()})
+all('.get').forEach(a=>a.onclick=e=>{e.preventDefault();openInstaller()})
 const hash='0169a4cc8f69b4637b5f6c45a0d3cc2bc22ce8887123c2d9319aa0ca9c63dee2'
 $('#hash').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(hash);b.textContent='SHA-256 copiado ✓'}catch{b.textContent=hash}}
 const nav=$('nav'),menu=$('#menu')
@@ -164,4 +164,145 @@ function scrollFX(){
 const observer=new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting)i.target.classList.add('seen')}),{threshold:.08})
 all('.appear').forEach(e=>observer.observe(e));document.body.classList.add('enhanced')
 addEventListener('scroll',scrollFX,{passive:true});addEventListener('resize',resize);resize();motionState();requestAnimationFrame(loop)
+
+
+
+// As amostras usam os picos medidos nos arquivos finais do Orbit.
+const waveforms={"caio0.mp3":[5.047375,[5,5,71,100,85,89,83,74,78,67,47,22,6,5,5,5,5,5,5,5,60,75,33,54,80,77,67,64,9,53,83,76,76,67,72,86,98,84,40,6,5,5,5,5,5,5,5,5,16,70,78,10,60,78,87,82,81,86,96,75,84,46,7,5,5,55,72,96,100,83,88,85,38,75,85,78,80,74,75,64,46,5,16,23,20,21,5,5,5,5,5,5]],"caio1.mp3":[4.489875,[5,5,5,5,61,100,89,49,100,54,15,78,86,93,94,52,31,57,87,90,89,85,88,61,52,78,42,15,87,66,35,76,81,29,23,5,5,55,83,69,33,82,88,68,33,46,56,67,51,29,13,5,5,5,5,5,5,5,58,91,28,34,90,75,18,76,99,89,52,10,27,88,43,5,35,77,73,70,45,36,51,47,28,5,5,5,5,5,5,5,5,5]],"clara0.mp3":[4.900375,[5,11,87,83,75,91,81,80,91,82,82,82,74,67,58,24,9,5,5,5,5,5,5,5,43,85,34,86,70,90,26,14,82,72,82,55,45,62,68,61,40,5,5,5,5,5,5,5,5,5,5,47,78,40,5,53,69,78,87,97,97,80,78,7,5,5,39,66,81,86,76,75,21,70,67,41,65,86,100,75,25,5,14,19,13,17,6,5,5,5,5,5]],"clara1.mp3":[4.6375,[5,5,5,61,93,36,55,87,53,14,20,9,68,74,25,5,50,46,44,70,78,95,56,30,6,5,5,5,5,5,5,5,17,36,7,6,7,29,87,90,81,59,70,42,6,5,5,6,6,31,100,87,5,38,65,9,5,5,54,56,26,53,58,58,49,29,75,82,73,7,24,59,54,49,61,62,62,63,63,61,75,79,87,89,86,62,41,15,5,5,5,5]],"davi0.mp3":[5.33675,[5,5,55,97,96,68,95,76,74,83,63,43,21,10,5,5,5,5,5,5,5,69,93,34,28,87,71,67,66,11,67,75,89,63,35,44,50,53,33,16,6,6,5,5,5,5,5,5,5,5,5,13,50,73,61,7,46,69,79,73,91,100,71,69,45,9,5,24,42,72,77,55,74,20,86,54,46,58,60,38,13,5,21,19,11,5,5,5,5,5,5,5]],"davi1.mp3":[4.796625,[5,5,5,5,8,80,39,9,55,72,92,61,36,18,18,57,60,57,54,22,6,5,5,5,19,41,47,40,71,74,68,37,41,77,75,40,8,11,31,52,30,16,9,8,5,5,5,5,5,5,5,5,37,67,39,5,54,100,68,16,11,71,50,61,46,49,53,45,26,11,5,5,5,5,5,6,71,56,59,53,62,57,23,66,58,32,13,8,5,5,5,5]],"lia0.mp3":[5.239,[5,45,87,85,88,83,66,65,60,57,48,39,19,5,5,5,5,5,5,14,92,83,31,93,100,97,73,56,29,64,77,69,70,73,68,66,60,53,23,5,5,5,5,5,5,5,5,5,5,80,79,48,48,76,89,97,90,87,88,81,60,71,17,6,5,61,83,91,86,71,70,58,60,80,90,93,84,76,63,45,5,24,23,45,39,6,5,5,5,5,5,5]],"lia1.mp3":[4.23075,[5,5,6,7,12,82,92,80,46,37,25,86,82,35,8,100,90,86,88,73,70,49,6,13,5,60,87,85,89,92,86,83,38,6,5,14,92,93,87,74,17,15,27,38,49,26,5,5,5,5,5,5,5,5,46,82,86,59,5,67,87,89,84,49,7,70,86,93,69,83,85,84,74,71,45,34,62,63,12,18,11,58,61,46,24,5,5,5,5,5,5,5]]}
+const voices=[
+ ['Lia','Suave','#c5a5ff','Fecha os olhos por um instante. Dá pra ouvir o mar daqui.'],
+ ['Caio','Conversa','#71edff','Sabe aquela viagem que a gente sempre adia? Eu comprei as passagens.'],
+ ['Clara','Expressiva','#ffa4e5','A gente conseguiu! Espera, eu preciso ligar pra minha mãe!'],
+ ['Davi','Grave','#84adff','Por três dias, ninguém viu o sol. Na quarta manhã, tudo mudou.']
+]
+const lesson=$('#lesson'),startLesson=$('#startLesson'),choices=all('.playlist button')
+const descriptions=[$('#lessonLine').textContent,
+'Davi mostra como ajustar a duração da transição Íris entre dois clipes e conferir a passagem na linha do tempo.',
+'Caio compara os filtros P&B, Gelo e Solar no mesmo pôr do sol. Repare nas mudanças de cor no monitor.',
+'Da linha do tempo à cena final de Um ponto de luz, um curta editado no Orbit Cut.']
+const sample=new Audio(),names=all('.cast button'),modes=all('.takes button'),head=$('#playhead'),control=$('#playLine'),deck=$('.voiceDeck')
+const common=$('blockquote').textContent
+let voice=0,style=0,current=0,barList=[],durationSample=0
+function stopOthers(keep){
+ for(const item of [lesson,film,audio,sample])if(item!==keep&&!item.paused)item.pause()
+}
+for(const item of [lesson,film,audio,sample])item.addEventListener('play',()=>stopOthers(item))
+function runLesson(){
+ lesson.controls=true;startLesson.hidden=true
+ lesson.play().catch(e=>{if(e.name!=='AbortError'){startLesson.hidden=false;$('#lessonLine').textContent='Não foi possível reproduzir. Confira sua conexão e tente outra vez.'}})
+}
+startLesson.onclick=runLesson
+lesson.controls=false
+lesson.onended=()=>{startLesson.hidden=false;lesson.controls=false}
+choices.forEach((btn,i)=>btn.onclick=()=>{
+ const file=btn.dataset.file
+ if(i!==current){
+ lesson.pause()
+ lesson.poster=btn.querySelector('img').src
+ lesson.src=file+'.mp4'
+ lesson.setAttribute('aria-label',btn.querySelector('span').lastChild.textContent)
+ lesson.querySelector('track').src=file+'.vtt'
+ lesson.load()
+ choices.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)))
+ current=i
+ }else lesson.currentTime=0
+ $('#lessonLine').textContent=descriptions[i]
+ runLesson()
+})
+const timeLabel=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
+function updateSample(){
+ const u=clamp(sample.currentTime/durationSample)
+ head.value=Math.round(1000*u)
+ head.setAttribute('aria-valuetext',timeLabel(sample.currentTime)+' de '+timeLabel(durationSample))
+ $('#voicetime').textContent=timeLabel(sample.currentTime||durationSample)
+ barList.forEach((bar,i)=>bar.classList.toggle('lit',i<u*barList.length))
+}
+function sampleState(){
+ const on=!sample.paused
+ deck.classList.toggle('speaking',on)
+ control.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg>':'<svg aria-hidden="true"><use href="#play"/></svg>'
+ control.setAttribute('aria-label',(on?'Pausar ':'Ouvir ')+voices[voice][0])
+}
+function playSample(){
+ sample.play().catch(e=>{if(e.name!=='AbortError')$('#announce').textContent='Amostra indisponível. Tente outra vez.'})
+}
+function chooseVoice(index,scene,listen=true){
+ sample.pause()
+ voice=index;style=scene
+ const [name,label,tone,line]=voices[index],file=names[index].dataset.voice+scene+'.mp3'
+ const [length,values]=waveforms[file]
+ durationSample=length
+ sample.src=file
+ sample.preload='metadata'
+ deck.style.setProperty('--tone',tone)
+ names.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+ modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(scene===i)))
+ $('blockquote').textContent=scene?line:common
+ $('#announce').textContent=name+' · '+label
+ barList=values.map((v,i)=>{
+ const bar=document.createElement('i')
+ bar.style.height=v+'%'
+ if(!paused&&listen)bar.animate([{transform:'scaleY(.1)'},{transform:'scaleY(1)'}],{duration:320,delay:i*2})
+ return bar
+ })
+ $('.peaks').replaceChildren(...barList);sampleState();updateSample()
+ if(listen)playSample()
+}
+sample.onplay=sample.onpause=sampleState
+sample.ontimeupdate=sample.onloadedmetadata=updateSample
+sample.onended=()=>{sample.currentTime=0;sampleState();updateSample()}
+control.onclick=()=>sample.paused?playSample():sample.pause()
+head.oninput=()=>{if(sample.readyState){sample.currentTime=head.value/1000*durationSample;updateSample()}}
+names.forEach((b,i)=>{b.style.setProperty('--a',voices[i][2]);b.onclick=()=>chooseVoice(i,style)})
+modes.forEach((b,i)=>b.onclick=()=>chooseVoice(voice,i))
+chooseVoice(0,0,false)
+
+// Projeção das partículas do instalador do Orbit, adaptada para canvas.
+const field=$('#cloud'),g=field.getContext('2d'),colors=['#ff98f4','#c48cff','#9983ff','#70baff','#5bf7ff','#eeffff']
+let orbFrame,origin=0,trigger=-5000,drift=0
+function cloudFrame(now){
+ if(!install.open)return
+ const t=paused?1.2:(now-origin)/1000,flash=paused?0:max(0,1-(now-trigger)/1050),blast=sin(PI*flash)*flash
+ const radius=1+.06*sin(t*3)-.28*max(0,flash-.63)*2.7
+ g.setTransform(2,0,0,2,480,246);g.clearRect(-241,-124,482,250);g.globalCompositeOperation='lighter'
+ bloom(g,0,0,120,'#8f4bff77');bloom(g,0,0,64,'#50ddff4c')
+ if(blast>0)bloom(g,0,0,140,'#a88aff7c')
+ for(let i=0;i<2900;i++){
+ const band=i%20,u=Math.floor(i/20)/145,a=u*T+t*1.48+band*.285,b=band*.318+t*1.03
+ const r=radius*(75+18*sin(3*a+t*2.2+band*.33)+11*cos(5*a-t*2.68+b)+11*(i%7)/6)+blast*(12+i*79%83)
+ const curve=b+.66*sin(a*2+t*1.87),x=r*cos(a),y=r*sin(a)*cos(curve),z=r*sin(a)*sin(curve)
+ const phi=drift+t*.14,xx=(x*cos(phi)-y*sin(phi))*(1+z*.0013),yy=(x*sin(phi)+y*cos(phi))*(1+z*.0013)
+ const depth=clamp(.54+z/212),glint=clamp((sin(u*27+t*5+band)-.75)*4),size=.43+.6*depth+.66*glint
+ const col=i%17===0||glint>.9?5:clamp(Math.floor(2.4+xx*.022+sin(b+t)*.8),0,4)
+ g.fillStyle=colors[col];g.globalAlpha=.32+depth*.59
+ g.beginPath();g.arc(xx,yy,size,0,T);g.fill()
+ if(i%127===0&&depth>.45)bloom(g,xx,yy,8,colors[col]+'9a')
+ }
+ for(let i=0;i<100;i++){
+ const a=t*.7+i*2.4,r=110+((i*61+t*40)%100),x=r*cos(a),y=.48*r*sin(a)
+ g.fillStyle=colors[i%6];g.globalAlpha=(210-r)/130
+ g.beginPath();g.arc(x,y,i%12?1.1:3.4,0,T);g.fill()
+ }
+ g.globalAlpha=1
+ if(!paused)orbFrame=requestAnimationFrame(cloudFrame)
+}
+field.onpointermove=e=>{const r=field.getBoundingClientRect();drift=(e.clientX-r.left)/r.width-.5}
+field.onclick=()=>{trigger=performance.now()}
+function openInstaller(){
+ stopOthers(null)
+ $('#getTitle').textContent='Orbit para Windows'
+ $('#transfer').textContent=''
+ $('#hash').textContent='Copiar SHA-256'
+ $('#exe span').textContent='Baixar instalador'
+ install.showModal();install.scrollTop=0
+ cancelAnimationFrame(orbFrame)
+ origin=performance.now();trigger=origin-480;cloudFrame(origin)
+}
+install.onclose=()=>cancelAnimationFrame(orbFrame)
+$('#exe').onclick=()=>{
+ trigger=performance.now()
+ $('#getTitle').textContent='Download solicitado'
+ $('#exe span').textContent='Baixar novamente'
+ $('#transfer').textContent='Confira os downloads do navegador. Quando o arquivo terminar de baixar, abra o instalador do Orbit.'
+}
 
