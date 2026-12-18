@@ -36,7 +36,7 @@ function scatterStars(target,cx,cy,scale,R,grad,flight,fade=1){
   const reach=drift*(.1+.97*d+.21*b)
   const X=cx+cos(z)*(scale*rad+reach*innerWidth*.78)-drift*(.12+k*.13)*innerWidth
   const Y=cy+sin(z)*(scale*rad+reach*innerHeight*.67)+drift*innerHeight*(.12+.54*k)
-  const size=scale*(.55+d*1.65+kick*1.8)+drift*1.05
+  const size=(scale+drift*(1-scale)*.82)*(.55+d*1.65+kick*1.8)+drift*.97
   target.globalAlpha=fade*(.2+.65*k)*(.75+.24*sin(clock*1.9+i))*(rad<112?.36:1)*(i<count?1:clamp(flight*3))*(1+.32*drift)
   target.fillStyle=i%3?grad:'#fff'
   if(i%81===0)star(target,X,Y,size*3,'#dbedff')
@@ -160,9 +160,16 @@ function scrollFX(){
  header.classList.toggle('stuck',pos>36)
  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<=h*.42).at(-1)||links[0]
  links.forEach(link=>link.classList.toggle('active',link===current))
- scatter=paused?0:clamp((progress-.09)/.57)
+ // Compress the whole character first, then release its existing stars.
+ const launch=compact?.17:.28
+ const uHold=paused?0:clamp((progress-.025)/(launch-.025))
+ const shrink=1-.56*uHold*uHold*(3-2*uHold)
+ scatter=paused?0:clamp((progress-launch)/(.68-launch))
+ const orbit=$('.orbit')
+ const down=progress*h*(compact?.51:.48)
+ orbit.style.transform=paused?'':'translateY('+down+'px) scale('+shrink+')'
+ orbit.style.opacity=1-clamp(scatter*1.6)
  if(!compact&&!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- $('.orbit').style.opacity=1-clamp((progress-.44)*2.5);$('.orbit').style.transform='translateY('+progress*h*.32+'px)'
  $('.copy').style.transform='translateY('+progress*h*.21+'px)'
  $('.copy').style.opacity=1-clamp(progress*2.3)
  floats.forEach((f,i)=>{f.style.opacity=1-clamp(progress*2.4);f.style.scale=progress?1-progress*.32:''})
@@ -171,7 +178,7 @@ function scrollFX(){
  if(index!==sectionIndex){sectionIndex=index;select(index)}
  $('.screen').style.setProperty('--yaw',(u-.5)*13+'deg')
  }else{
- for(const el of [$('.orbit'),$('.copy'),...floats]){el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('scale')}
+ for(const el of [$('.copy'),...floats]){el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('scale')}
  }
 }
 const observer=new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting)i.target.classList.add('seen')}),{threshold:.08})
