@@ -226,7 +226,11 @@ function scrollFX(){
  for(const el of [$('.copy'),...floats]){el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('scale')}
  }
 }
-addEventListener('scroll',scrollFX,{passive:true});addEventListener('resize',resize);resize();motionState();requestAnimationFrame(loop)
+if(window.self===window.top){
+ addEventListener('scroll',scrollFX,{passive:true})
+ addEventListener('resize',resize)
+ resize();motionState();requestAnimationFrame(loop)
+}
 
 
 

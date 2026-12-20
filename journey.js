@@ -1,5 +1,6 @@
 // A posição da página determina a forma do campo, inclusive ao rolar de volta.
 ;(()=>{
+ if(window.self!==window.top)return
  const sky=document.createElement('canvas'),ctx=sky.getContext('2d')
  sky.id='trail';sky.setAttribute('aria-hidden','true');hero.after(sky)
  const root=document.documentElement,logo=$('#baixar img'),screen=$('.screen'),voiceTitle=$('#vozes h2')
