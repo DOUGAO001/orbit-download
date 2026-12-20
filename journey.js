@@ -5,16 +5,65 @@
  const root=document.documentElement,logo=$('#baixar img'),screen=$('.screen'),voiceTitle=$('#vozes h2')
  const ease=v=>{v=clamp(v);return v*v*(3-2*v)}
  const mix=(a,b,k)=>a+(b-a)*k
+ // Keep each word intact at line breaks and the gradient phrase on one surface.
+ function titleParts(el){
+  const node=el.firstChild
+  if(node.nodeType!==Node.TEXT_NODE)return []
+  const frag=document.createDocumentFragment()
+  for(const word of node.data.split(/( +)/)){
+   if(!word.trim()){frag.append(word);continue}
+   const wrap=document.createElement('em')
+   for(const ch of word){
+    const glyph=document.createElement('i')
+    glyph.textContent=ch
+    wrap.append(glyph)
+   }
+   frag.append(wrap)
+  }
+  node.replaceWith(frag)
+  return [...el.querySelectorAll('em i')]
+ }
  const groups=[
   ['.eyebrow',0],['main h2',0],['.appear>p',0],['.tabs button',-1],['.screen',1],
   ['.stage',-1],['.playlist button',1],['.cast button',-1],['.studio',1],
   ['.faq details',0],['#baixar img',0],['#baixar .get',0],['#baixar .more',0]
  ].flatMap(([sel,dir])=>all(sel).map((el,i)=>({
-  el,dir,title:el.matches('h2'),delay:el.matches('button,details')?i*.023:0
+  el,dir,letters:el.matches('h2')?titleParts(el):null,
+  panel:el.matches('.screen,.stage'),row:el.matches('button,details'),
+  voice:el.matches('.cast button'),order:i,delay:el.matches('button,details')?i*.032:0
  })))
  // Pointer light follows the local surface, independently of scroll transforms.
  const fine=matchMedia('(any-hover:hover) and (any-pointer:fine)')
- const cards=all('header nav a,header .brand,header .glass,#menu,.playlist button,.cast button,.tabs button,.screen,.float,.faq summary')
+ // Same cursor falloff as the app, measured against the resting baseline.
+ const marks=all('.brand').map(brand=>{
+  const word=brand.querySelector('.wordmark')
+  brand.setAttribute('aria-label','Orbit início')
+  word.setAttribute('aria-hidden','true')
+  const letters=Array.from(word.textContent,(ch,i)=>{
+   const span=document.createElement('span')
+   span.textContent=ch
+   span.style.setProperty('--i',i)
+   return span
+  })
+  word.replaceChildren(...letters)
+  function release(){
+   letters.forEach(ch=>ch.style.removeProperty('--lift'))
+   brand.style.removeProperty('--tilt')
+  }
+  brand.addEventListener('pointermove',e=>{
+   if(paused||!fine.matches||e.pointerType==='touch')return
+   const rect=brand.getBoundingClientRect()
+   const distances=letters.map(ch=>{
+    const box=ch.getBoundingClientRect()
+    return e.clientX-box.left-box.width/2
+   })
+   brand.style.setProperty('--tilt',((e.clientX-rect.left)/rect.width*64-38)+'deg')
+   letters.forEach((ch,i)=>ch.style.setProperty('--lift',(-exp(-(distances[i]**2)/450)*3.8)+'px'))
+  })
+  for(const event of ['pointerleave','pointercancel'])brand.addEventListener(event,release)
+  return release
+ })
+ const cards=all('header nav a,header .glass,#menu,.playlist button,.cast button,.tabs button,.screen,.float,.faq summary')
  function reset(el){
   el.classList.remove('lit')
   for(const prop of ['--px','--py','--rx','--ry'])el.style.removeProperty(prop)
@@ -46,7 +95,11 @@
   raf=0
   if(paused){
    cards.filter(el=>el.classList.contains("lit")).forEach(reset)
-   groups.forEach(({el})=>{el.style.removeProperty("--reveal");el.style.translate=el.style.scale=el.style.opacity=el.style.rotate=''})
+   marks.forEach(release=>release())
+   groups.forEach(({el,letters})=>{
+    for(const key of ['--reveal','--edge','--fold','--turn','translate','scale','opacity','rotate'])el.style.removeProperty(key)
+    letters?.forEach(ch=>ch.style.removeProperty('--rise'))
+   })
    screen.style.removeProperty('--yaw')
    return
   }
@@ -68,15 +121,32 @@
 
   const bounds=section.getBoundingClientRect(),u=clamp(-bounds.top/max(1,section.offsetHeight-h))
   tabs.forEach((tab,i)=>tab.style.setProperty('--chapter',clamp(u*3-i)))
-  groups.forEach(({el,dir,delay,title},i)=>{
-   const entered=el.matches(':focus-within')?1:clamp(((h-tops[i])/h-delay)/(compact?.23:.32))
-   const k=(1-entered)**3
+  groups.forEach(({el,dir,delay,letters,panel,row,voice,order},i)=>{
+   const span=panel?.48:letters?.39:row?.32:.26
+   const entered=el.matches(':focus-within')?1:clamp(((h-tops[i])/h-delay)/(span*(compact?.8:1)))
+   const k=(1-entered)**2
    const leave=el===screen&&!compact?ease((bounds.bottom/h-.25)/.7):1
-   el.style.opacity=entered===1?'':ease(entered*1.55)
-   el.style.translate=k?dir*k*(compact?12:62)+'px '+k*(title?48:compact?26:55)+'px':''
-   el.style.scale=k||leave<1?1-k*(el===screen?.16:title?.035:.065)-(1-leave)*.1:''
-   el.style.rotate=k&&dir?dir*k*(compact?1:2.8)+'deg':''
-   if(title)el.style.setProperty('--reveal',(1-ease((entered-.09)/.84)))
+   if(letters){
+    const tail=1-ease((entered-.26)/.74)
+    el.style.setProperty('--reveal',tail)
+    letters.forEach((ch,j)=>{
+     const lag=.38*j/letters.length
+     ch.style.setProperty('--rise',1-ease((entered-lag)/.54))
+    })
+    return
+   }
+   el.style.opacity=entered===1?'':ease(entered*1.65)
+   const fan=voice?(order-1.5)*.67:dir
+   const x=fan*k*(compact?19:panel?96:81)
+   const y=k*(panel?95:row?52:34)
+   el.style.translate=k?x+'px '+y+'px':''
+   el.style.scale=k||leave<1?1-k*(panel?.24:voice?.23:.08)-(1-leave)*.1:''
+   el.style.rotate=k&&fan?fan*k*(voice?16:panel?4:6)+'deg':''
+   if(panel){
+    el.style.setProperty('--edge',ease(entered*1.28)*135-16+'%')
+    el.style.setProperty('--fold',k*19+'deg')
+   }
+   if(row)el.style.setProperty('--turn',k*(voice?-125:dir*15)+'deg')
   })
   if(exit||last){draw(performance.now());if(!exit)last=0}
  }
