@@ -6,11 +6,35 @@
  const ease=v=>{v=clamp(v);return v*v*(3-2*v)}
  const mix=(a,b,k)=>a+(b-a)*k
  const groups=[
-  ['.featureText',-1],['.screen',1],['.appear h2',0],['.stage',-1],['.playlist button',1],
-  ['.cast button',-1],['.studio',1],['.faq details',0],['#baixar img',0],['#baixar .get',0]
- ].flatMap(([sel,dir])=>all(sel).map((el,i)=>({el,dir,delay:el.matches('button')?i*.036:0})))
+  ['.eyebrow',0],['main h2',0],['.appear>p',0],['.tabs button',-1],['.screen',1],
+  ['.stage',-1],['.playlist button',1],['.cast button',-1],['.studio',1],
+  ['.faq details',0],['#baixar img',0],['#baixar .get',0],['#baixar .more',0]
+ ].flatMap(([sel,dir])=>all(sel).map((el,i)=>({
+  el,dir,title:el.matches('h2'),delay:el.matches('button,details')?i*.023:0
+ })))
+ // Pointer light follows the local surface, independently of scroll transforms.
+ const fine=matchMedia('(any-hover:hover) and (any-pointer:fine)')
+ const cards=all('header nav a,header .brand,header .glass,#menu,.playlist button,.cast button,.tabs button,.screen,.float,.faq summary')
+ function reset(el){
+  el.classList.remove('lit')
+  for(const prop of ['--px','--py','--rx','--ry'])el.style.removeProperty(prop)
+ }
+ cards.forEach(el=>{
+  el.classList.add('surface')
+  el.addEventListener('pointermove',e=>{
+   if(paused||!fine.matches||e.pointerType==='touch')return
+   const rect=el.getBoundingClientRect()
+   const u=clamp((e.clientX-rect.left)/rect.width),v=clamp((e.clientY-rect.top)/rect.height)
+   el.style.setProperty('--px',u*100+'%')
+   el.style.setProperty('--py',v*100+'%')
+   el.style.setProperty('--rx',(0.5-v)*6+'deg')
+   el.style.setProperty('--ry',(u-.5)*5+'deg')
+   el.classList.add('lit')
+  })
+  for(const event of ['pointerleave','pointercancel'])el.addEventListener(event,()=>reset(el))
+ })
  const dots=Array.from({length:1450},(_,i)=>[rand(),rand(),rand(),rand(),i%6])
- let source
+ let source,copyTop
  let w,h,raf=0,last=0,exit=0,focus=0,end=0,vy=0,ly=0,L=0
  function measure(){
   w=root.clientWidth;h=innerHeight
@@ -21,12 +45,14 @@
  function update(){
   raf=0
   if(paused){
-   groups.forEach(({el})=>{el.style.translate=el.style.scale=el.style.opacity=el.style.rotate=''})
+   cards.filter(el=>el.classList.contains("lit")).forEach(reset)
+   groups.forEach(({el})=>{el.style.removeProperty("--reveal");el.style.translate=el.style.scale=el.style.opacity=el.style.rotate=''})
    screen.style.removeProperty('--yaw')
    return
   }
   const p=scrollY/hero.offsetHeight
   source=agent.getBoundingClientRect()
+  if(compact)copyTop=$('.copy').getBoundingClientRect().top
   exit=ease((p-.09)/.82)
   const vr=$('#vozes').getBoundingClientRect(),lr=$('#baixar').getBoundingClientRect()
   vy=vr.top+voiceTitle.offsetTop-46;ly=lr.top+logo.offsetTop+logo.offsetHeight/2
@@ -39,16 +65,18 @@
    for(let n=el;n;n=n.offsetParent)y+=n.offsetTop
    return y
   })
-  root.style.setProperty('--travel',L)
+
   const bounds=section.getBoundingClientRect(),u=clamp(-bounds.top/max(1,section.offsetHeight-h))
   tabs.forEach((tab,i)=>tab.style.setProperty('--chapter',clamp(u*3-i)))
-  groups.forEach(({el,dir,delay},i)=>{
-   const k=1-ease(((h-tops[i])/h-delay)/.36)
+  groups.forEach(({el,dir,delay,title},i)=>{
+   const entered=el.matches(':focus-within')?1:clamp(((h-tops[i])/h-delay)/(compact?.23:.32))
+   const k=(1-entered)**3
    const leave=el===screen&&!compact?ease((bounds.bottom/h-.25)/.7):1
-   el.style.opacity=1-k*.92
-   el.style.translate=k?dir*k*(compact?20:95)+'px '+k*(compact?34:78)+'px':''
-   el.style.scale=k||leave<1?1-k*(el===screen?.26:.1)-(1-leave)*.12:''
-   el.style.rotate=k?dir*k*(compact?2:5)+'deg':''
+   el.style.opacity=entered===1?'':ease(entered*1.55)
+   el.style.translate=k?dir*k*(compact?12:62)+'px '+k*(title?48:compact?26:55)+'px':''
+   el.style.scale=k||leave<1?1-k*(el===screen?.16:title?.035:.065)-(1-leave)*.1:''
+   el.style.rotate=k&&dir?dir*k*(compact?1:2.8)+'deg':''
+   if(title)el.style.setProperty('--reveal',(1-ease((entered-.09)/.84)))
   })
   if(exit||last){draw(performance.now());if(!exit)last=0}
  }
@@ -65,6 +93,18 @@
    const grad=ctx.createLinearGradient(cx-160*scale,cy+94*scale,cx+140*scale,cy-105*scale)
    ;['#ea76ff','#9451ff','#6274ff','#43b7ff','#7cfff5'].forEach((color,i)=>grad.addColorStop(i/4,color))
    scatterStars(ctx,cx,cy,scale,168+sin(clock*1.7)*4+over*9+kick*12+scatter*17,grad,scatter,1-ease((exit-.57)/.43))
+   if(compact){
+    // Let the burst pass behind the mobile headline without washing out the type.
+    ctx.save()
+    ctx.globalCompositeOperation='destination-out'
+    ctx.globalAlpha=1
+    const veil=ctx.createLinearGradient(0,copyTop-38,0,copyTop+60)
+    veil.addColorStop(0,'transparent')
+    veil.addColorStop(1,'rgba(0,0,0,.84)')
+    ctx.fillStyle=veil
+    ctx.fillRect(0,0,w,h)
+    ctx.restore()
+   }
   }
   if(!b){ctx.globalAlpha=1;return}
   const amplitude=sample.paused?0:(parseFloat(barList[Math.floor(sample.currentTime/durationSample*barList.length)]?.style.height)||0)/100
@@ -93,6 +133,8 @@
   requestAnimationFrame(tick)
  }
  function schedule(){if(!raf)raf=requestAnimationFrame(update)}
+ addEventListener('focusin',schedule)
+ addEventListener('focusout',schedule)
  addEventListener('scroll',schedule,{passive:true})
  addEventListener('resize',measure)
  motion.addEventListener('click',schedule)

@@ -26,6 +26,9 @@ function star(ctx,X,Y,r,color){
  ctx.quadraticCurveTo(X,Y,X,Y-r*1.4);ctx.quadraticCurveTo(X,Y,X+r,Y)
  ctx.quadraticCurveTo(X,Y,X,Y+r*1.4);ctx.quadraticCurveTo(X,Y,X-r,Y);ctx.fill()
 }
+function contour(R,a,u,t){
+ return R*(.78+u*.27)+sin(a*3+t*.92+u*4.2+mx*.63)*(23+kick*14)+cos(a*5-t*.72+u*5+my*.58)*12+sin(2*a-t+u*4)*10
+}
 // The avatar and the viewport share the same particles and orbital phase.
 function scatterStars(target,cx,cy,scale,R,grad,flight,fade=1){
  const count=compact?1080:1750,total=compact?1900:3800
@@ -35,17 +38,22 @@ function scatterStars(target,cx,cy,scale,R,grad,flight,fade=1){
  target.lineCap='round'
  for(let i=0;i<(flight?total:count);i++){
   const [a,b,d,k]=sparks[i],z=T*a+clock*(.045+.055*d)
-  const rad=R*(.28+1.39*b)+kick*(80+285*d)
-  // Front stars launch first. Deep stars linger around the disappearing silhouette.
-  const phase=clamp((flight-.078*(1-d))/(1-.078*(1-d)))
+  // Keep the original halo. Sample the face and moving outline behind it.
+  const grain=i>=count,eye=grain&&i%23===0
+  const radius=Math.sqrt(b)
+  const rad=grain?(i%2?contour(R,z,b,clock):R*radius):R*(.28+1.39*b)+kick*(80+285*d)
+  const startX=eye?mx*28+(i%2?31:-31)+(b-.5)*13:cos(z)*rad
+  const startY=eye?my*22-2+(k-.5)*39*(1+over*.12):sin(z)*rad
+  const release=eye?.31+.066*b:grain?.21*(1-clamp(rad/R))+.094*d:.078*(1-d)
+  const phase=clamp((flight-release)/(1-release))
   const drift=1-(1-phase)**(1.55+1.7*d)
   const reach=.085+.86*d*d+.21*b
   const dx=cos(z)*reach*w*.84-(.035+k*.115)*w
   const dy=sin(z)*reach*h*.78+(.1+.39*k)*h
-  const X=cx+cos(z)*scale*rad+dx*drift
-  const Y=cy+sin(z)*scale*rad+dy*drift
-  const size=(scale+drift*(1-scale)*.82)*(.55+d*1.65+kick*1.8)+drift*.97
-  const light=clamp(fade*(.2+.65*k)*(.75+.24*sin(clock*1.9+i))*(rad<112?.36:1)*(i<count?1:clamp(phase*5))*(1+.32*drift+.55*accent))
+  const X=cx+startX*scale+dx*drift
+  const Y=cy+startY*scale+dy*drift
+  const size=(grain?min(1,scale*2.2):0)*(1-drift)+(scale+drift*(1-scale)*.82)*(.55+d*1.65+kick*1.8)+drift*.97
+  const light=clamp(fade*(.2+.65*k)*(.75+.24*sin(clock*1.9+i))*(eye?1.2:rad<112?.36:1)*(grain?clamp(flight/.085):1)*(1+.32*drift+.55*accent))
   if(streak>.3&&i%6===0&&d>.26&&phase>0){
    const len=min(drift*.68,streak*(.24+d*d)/max(1,Math.hypot(dx,dy)))
    target.strokeStyle=i%12===0?'#92ebff':'#ba99ff'
@@ -59,9 +67,9 @@ function scatterStars(target,cx,cy,scale,R,grad,flight,fade=1){
    }
   }
   target.globalAlpha=light
-  if(i%53===0&&accent>.01)bloom(target,X,Y,size*5,i%2?'#805affaa':'#3eceff99')
-  target.fillStyle=i%3?grad:'#fff'
-  if(i%81===0||accent>.1&&i%53===0)star(target,X,Y,size*(3+accent),'#dbedff')
+  if(i%53===0&&accent>.01&&phase>0)bloom(target,X,Y,size*5,i%2?'#805affaa':'#3eceff99')
+  target.fillStyle=!eye&&i%3?grad:'#fff'
+  if((!grain||phase>.05)&&(i%81===0||accent>.1&&i%53===0))star(target,X,Y,size*(3+accent),'#dbedff')
   else if(!flight)target.fillRect(X,Y,size,size)
   else {target.beginPath();target.arc(X,Y,size*.64,0,T);target.fill()}
  }
@@ -80,7 +88,7 @@ function paint(){
  c.translate(mx*12,my*10+sin(t*1.1)*7)
  const R=168+sin(t*1.7)*4+over*9+kick*12+scatter*17
  c.globalCompositeOperation='lighter'
- const solid=(1-scatter)**2
+ const solid=clamp(1-scatter/.29)**2
  c.globalAlpha=solid
  bloom(c,-24,-36,355,'#4d31ff59');bloom(c,104,42,245,'#0a85ff38')
  bloom(c,-104,62,225,'#b724fe43')
@@ -102,19 +110,19 @@ function paint(){
  c.globalCompositeOperation='lighter'
  c.lineJoin='round'
  const rings=compact?67:90
- for(let i=0;i<rings;i++){
+ for(let i=0;i<rings&&solid;i++){
  const u=i/rings
  c.beginPath()
  for(let j=0;j<=170;j++){
  const a=j*T/170
- const rad=R*(.78+u*.27)+sin(a*3+t*.92+u*4.2+mx*.63)*(23+kick*14)+cos(a*5-t*.72+u*5+my*.58)*12+sin(2*a-t+u*4)*10
+ const rad=contour(R,a,u,t)
  c.lineTo(cos(a)*rad,sin(a)*rad)
  }
- c.strokeStyle=grad;c.globalAlpha=(i%11===0?.52:.2)*(1-scatter);c.lineWidth=i%11===0?1.55:.85;c.stroke()
+ c.strokeStyle=grad;c.globalAlpha=(i%11===0?.52:.2)*clamp(1-scatter/.16);c.lineWidth=i%11===0?1.55:.85;c.stroke()
  }
  if(!scatter)scatterStars(c,0,0,1,R,grad,0)
- c.globalAlpha=1-scatter
- const blink=1-.94*exp(-pow((t%5.3-4.8)/.085,2)),eyeH=43*blink*(1+over*.12)
+ c.globalAlpha=1-clamp((scatter-.23)/.12)
+ const blink=1-.94*(1-clamp(scatter*12))*exp(-pow((t%5.3-4.8)/.085,2)),eyeH=43*blink*(1+over*.12)
  for(const sign of [-1,1]){
  const X=mx*28+sign*31,Y=my*22-2
  bloom(c,X,Y,48,'#6771ffb0');c.shadowColor='#86e2ff';c.shadowBlur=18;c.fillStyle='#f4ffff'
@@ -166,8 +174,14 @@ all('.get').forEach(a=>a.onclick=e=>{e.preventDefault();openInstaller()})
 const hash='2e224c217af8e41a94fa42ddf1dabef73507dbffaaf05a3f331fbccde40061fd'
 $('#hash').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(hash);b.textContent='SHA-256 copiado ✓'}catch{b.textContent=hash}}
 const nav=$('nav'),menu=$('#menu')
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&nav.classList.contains('open')){showMenu(false);menu.focus()}
+})
 function showMenu(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
-menu.onclick=()=>showMenu(!nav.classList.contains('open'))
+menu.onclick=e=>{
+ showMenu(!nav.classList.contains('open'))
+ if(!e.detail&&nav.classList.contains('open'))nav.querySelector('a').focus()
+}
 document.addEventListener('click',e=>{if(!menu.contains(e.target))showMenu(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')showMenu(false)})
 $('a[href="#spotify"]').onclick=()=>{$('#spotify').open=true}
@@ -181,7 +195,11 @@ function scrollFX(){
  const pos=scrollY,h=innerHeight,progress=clamp(pos/hero.offsetHeight)
  header.classList.toggle('stuck',pos>36)
  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<=h*.42).at(-1)||links[0]
- links.forEach(link=>link.classList.toggle('active',link===current))
+ links.forEach(link=>{
+  link.classList.toggle('active',link===current)
+  if(link===current)link.setAttribute('aria-current','location')
+  else link.removeAttribute('aria-current')
+ })
  // Compress the whole character first, then release its existing stars.
  const launch=compact?.17:.28
  const uHold=paused?0:clamp((progress-.025)/(launch-.025))
@@ -190,7 +208,7 @@ function scrollFX(){
  const orbit=$('.orbit')
  const down=progress*h*(compact?.51:.48)
  orbit.style.transform=paused?'':'translateY('+down+'px) scale('+shrink+')'
- orbit.style.opacity=1-clamp(scatter*1.6)
+ orbit.style.opacity=1-clamp((scatter-.3)/.08)
  if(!compact&&!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  $('.copy').style.transform='translateY('+progress*h*.21+'px)'
  $('.copy').style.opacity=1-clamp(progress*2.3)
@@ -203,8 +221,6 @@ function scrollFX(){
  for(const el of [$('.copy'),...floats]){el.style.removeProperty('transform');el.style.removeProperty('opacity');el.style.removeProperty('scale')}
  }
 }
-const observer=new IntersectionObserver(items=>items.forEach(i=>{if(i.isIntersecting)i.target.classList.add('seen')}),{threshold:.08})
-all('.appear').forEach(e=>observer.observe(e));document.body.classList.add('enhanced')
 addEventListener('scroll',scrollFX,{passive:true});addEventListener('resize',resize);resize();motionState();requestAnimationFrame(loop)
 
 
