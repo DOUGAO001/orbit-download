@@ -156,7 +156,12 @@ function motionState(){
 }
 motion.onclick=()=>{paused=!paused;motionState()}
 const audio=new Audio('lia.mp3'),sound=$('.sound')
-for(let i=0;i<23;i++)$('.bars').insertAdjacentHTML('beforeend','<b style="--h:'+(16+rand()*84)+'%;--d:-'+rand()+'s"></b>')
+for(let i=0;i<23;i++){
+ const bar=document.createElement('b')
+ bar.style.setProperty('--h',16+rand()*84+'%')
+ bar.style.setProperty('--d',-rand()+'s')
+ $('.bars').append(bar)
+}
 sound.onclick=()=>{if(audio.paused)audio.play().catch(()=>sound.setAttribute('aria-label','Áudio indisponível'));else audio.pause()}
 audio.onplay=audio.onpause=()=>{sound.setAttribute('aria-pressed',String(!audio.paused));sound.setAttribute('aria-label',audio.paused?'Ouvir amostra de narração da Lia':'Pausar narração');kick=.5}
 const player=$('#player'),film=$('#player video'),install=$('#install')
