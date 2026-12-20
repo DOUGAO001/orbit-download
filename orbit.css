@@ -298,3 +298,5 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 @keyframes dropCue{50%{transform:translateY(5px)}}
 @keyframes saveCue{from{opacity:0;transform:translateY(-8px)}}
 
+
+footer.wrap{flex-wrap:wrap}

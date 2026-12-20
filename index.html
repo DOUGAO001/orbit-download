@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; form-action 'self'">
 <title>Orbit — Crie em outra órbita</title>
 <meta name="description" content="Baixe vídeos autorizados, extraia áudio e crie com o Orbit Cut. Editor, narração por IA e legendas automáticas para Windows x64.">
 <meta name="theme-color" content="#070812">
-<meta property="og:title" content="Orbit 3.1 · Crie em outra órbita"><meta property="og:image" content="https://dougao001.github.io/orbit-download/poster.jpg">
-<link rel="icon" href="planet.svg"><link rel="stylesheet" href="orbit.css?v=6"><link rel="preload" as="font" crossorigin href="manrope.woff2" type="font/woff2">
+<meta property="og:title" content="Orbit 3.3 · Crie em outra órbita"><meta property="og:image" content="https://dougao001.github.io/orbit-download/poster.jpg">
+<link rel="icon" href="planet.svg"><link rel="stylesheet" href="orbit.css?v=330"><link rel="preload" as="font" crossorigin href="manrope.woff2" type="font/woff2">
 </head><body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 4.7 10.5 3.5v8H2zm10-1.4L22 2v9.5H12zM2 13h8.5v7.6L2 19.4zm10 0h10v9l-10-1.3z"/></symbol>
@@ -32,11 +34,11 @@
 <canvas id="sky"></canvas>
 <div class="wrap inner">
 <div class="copy">
-<a class="version" href="#baixar"><i></i> Orbit 3.1 <em></em> Versão de teste <span>›</span></a>
+<a class="version" href="#baixar"><i></i> Orbit 3.3 <em></em> Versão de teste <span>›</span></a>
 <h1>Crie em<br><span>outra órbita.</span></h1>
 <p>Baixe vídeos, extraia áudio e edite com IA. Do primeiro link ao corte final, tudo no seu PC.</p>
 <div class="ctas"><a class="primary get" href="#baixar"><svg aria-hidden="true"><use href="#win"/></svg> Baixar para Windows</a><button class="watch"><i><svg aria-hidden="true"><use href="#play"/></svg></i> Ver demonstração</button></div>
-<div class="meta">Windows 64 bits <b>·</b> 1,15 GB <b>·</b> Sem cadastro</div>
+<div class="meta">Windows 64 bits <b>·</b> 1,10 GB <b>·</b> Sem cadastro</div>
 </div>
 <div class="art">
 <div class="orbit"><canvas id="agent" aria-hidden="true"></canvas><button id="pulse" aria-label="Animar o assistente Orbit"></button></div>
@@ -97,22 +99,22 @@
 <details><summary>Preciso de uma placa de vídeo?</summary><p>A narração local também funciona pelo processador. Uma GPU NVIDIA compatível pode acelerar a geração de voz. Projetos em 4K exigem mais memória, espaço e tempo de exportação.</p></details>
 <details><summary>O Orbit funciona sem internet?</summary><p>Você pode editar arquivos locais, gerar vozes e transcrever sem conexão. Downloads e tendências precisam de internet. ElevenLabs é opcional, exige conta e pode consumir créditos.</p></details>
 <details id="spotify"><summary>O que posso baixar em cada plataforma?</summary><p>O Orbit analisa links compatíveis do YouTube, TikTok e Instagram. As opções dependem da fonte, da região e das permissões. No Spotify, o Orbit consulta dados da faixa e capa, sem baixar diretamente a música do catálogo. Use somente conteúdo próprio ou autorizado.</p></details>
-<details><summary>Como atualizar o Orbit?</summary><p>Na versão 3.0, salve o trabalho e saia do Orbit pela bandeja do Windows. Se o serviço continuar aberto, reinicie o PC antes de instalar a versão 3.1. A partir dela, clique na versão na barra superior para procurar atualizações, baixar e confirmar a instalação. O Orbit também verifica ao abrir e a cada quatro horas.</p></details>
-<details><summary>Como instalar com segurança?</summary><p>Baixe a versão de teste para Windows x64 e confira o código SHA-256 do arquivo na página do download. O instalador ainda não tem assinatura digital e o Windows pode exibir um aviso. Se a origem ou o código não conferir, não execute o arquivo.</p></details>
+<details><summary>Como atualizar o Orbit?</summary><p>Salve o projeto e faça uma cópia de segurança antes de atualizar. Clique na versão na barra superior. Em Preferências, ative “Receber versões de teste” para continuar no canal de testes. Se preferir o instalador desta página, saia pela bandeja do Windows antes de abrir o arquivo.</p></details>
+<details><summary>Como instalar com segurança?</summary><p>Baixe o arquivo oficial e compare o SHA-256. O Windows pode exibir um aviso porque esta edição de teste ainda não tem certificado Authenticode. O Orbit 3.3 verifica a assinatura própria das atualizações e a integridade de seus componentes antes de iniciar. Se o código divergir, não execute o arquivo.</p></details>
 </div></section>
-<section id="baixar" class="appear"><img src="planet.svg" alt="" width="94"><h2>Entre em <span>órbita.</span></h2><p>Orbit 3.1.8 para Windows x64 · 1,15 GB</p><a class="primary get" href="#baixar"><svg aria-hidden="true"><use href="#win"/></svg> Baixar para Windows</a><a class="more" href="https://github.com/DOUGAO001/orbit-download/releases/tag/v3.1.8">Notas da versão de teste ↗</a></section>
+<section id="baixar" class="appear"><img src="planet.svg" alt="" width="94"><h2>Entre em <span>órbita.</span></h2><p>Orbit 3.3.0 para Windows x64 · 1,10 GB</p><a class="primary get" href="#baixar"><svg aria-hidden="true"><use href="#win"/></svg> Baixar para Windows</a><a class="more" href="https://github.com/DOUGAO001/orbit-download/releases/tag/v3.3.0">Notas da versão de teste ↗</a></section>
 </main>
-<footer class="wrap"><a class="brand" href="#inicio"><img src="planet.svg" alt="">Orbit</a><span>Use apenas mídias próprias ou autorizadas.</span><a href="#inicio">Voltar ao topo ↑</a></footer>
+<footer class="wrap"><a class="brand" href="#inicio"><img src="planet.svg" alt="">Orbit</a><span>Use apenas mídias próprias ou autorizadas.</span><a href="privacidade.html">Privacidade e termos</a><a href="#inicio">Voltar ao topo ↑</a></footer>
 <dialog id="player" aria-label="Demonstração do Orbit"><form method="dialog"><button aria-label="Fechar vídeo">×</button></form><video playsinline controls preload="none" src="orbit.mp4" poster="poster.jpg"><track kind="captions" srclang="pt-BR" label="Português" src="orbit.vtt"></video></dialog>
 <dialog id="install" aria-labelledby="getTitle">
 <form method="dialog"><button aria-label="Fechar">×</button></form>
 <canvas id="cloud" width="960" height="490" aria-hidden="true"></canvas>
 <div class="installBody">
-<div class="build"><i></i> Orbit 3.1.8 · Versão de teste</div>
-<h3 id="getTitle" aria-live="polite">Orbit para Windows</h3><p id="size">Windows x64　·　1,15 GB</p>
-<a id="exe" href="https://github.com/DOUGAO001/orbit-download/releases/download/v3.1.8/Instalar.Orbit.3.1.8.exe"><img src="planet.svg" alt=""><span>Baixar instalador</span><svg aria-hidden="true"><use href="#download"/></svg></a>
+<div class="build"><i></i> Orbit 3.3.0 · Versão de teste</div>
+<h3 id="getTitle" aria-live="polite">Orbit para Windows</h3><p id="size">Windows x64　·　1,10 GB</p>
+<a id="exe" href="https://github.com/DOUGAO001/orbit-download/releases/download/v3.3.0/Instalar.Orbit.3.3.0.exe"><img src="planet.svg" alt=""><span>Baixar instalador</span><svg aria-hidden="true"><use href="#download"/></svg></a>
 <p id="transfer" role="status"></p>
-<p id="warning">O instalador ainda não tem assinatura digital. O Windows pode exibir um aviso. Confira o SHA-256 antes de executar.</p>
-<div class="fileTools"><button id="hash">Copiar SHA-256</button><a href="https://github.com/DOUGAO001/orbit-download/releases/tag/v3.1.8" target="_blank" rel="noopener">Ver no GitHub ↗</a></div>
+<p id="warning">Versão de teste sem certificado do Windows. Confira o SHA-256 antes de executar.</p>
+<div class="fileTools"><button id="hash">Copiar SHA-256</button><a href="https://github.com/DOUGAO001/orbit-download/releases/tag/v3.3.0" target="_blank" rel="noopener">Ver no GitHub ↗</a></div>
 </div></dialog>
-<script src="orbit.js?v=15"></script><script src="journey.js?v=8"></script></body></html>
+<script src="orbit.js?v=330"></script><script src="journey.js?v=8"></script></body></html>
